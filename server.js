@@ -267,11 +267,15 @@ function addCustomerHistoryLabels(orders, reservations) {
 }
 
 function validFutureDate(value) {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  return validCalendarDate(value) && value >= zonedParts().date;
+}
+
+function validCalendarDate(value) {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
   const [year, month, day] = value.split('-').map(Number);
   const date = new Date(Date.UTC(year, month - 1, day));
   if (date.toISOString().slice(0, 10) !== value) return false;
-  return value >= zonedParts().date;
+  return true;
 }
 
 function validOrderDate(value) {
@@ -297,21 +301,51 @@ function currentBusinessHours() {
   try { return { ...defaultHours, ...JSON.parse(row.value) }; } catch { return defaultHours; }
 }
 
+function currentClosurePeriod() {
+  const row = db.prepare('SELECT value FROM restaurant_settings WHERE key = ?').get('closure_period');
+  if (!row) return null;
+  const period = JSON.parse(row.value);
+  if (!period || !validCalendarDate(period.startDate) || !validCalendarDate(period.endDate) || period.endDate < period.startDate) {
+    throw new Error('Stored temporary closure period is invalid.');
+  }
+  return { startDate: period.startDate, endDate: period.endDate };
+}
+
+function dateIsWithinClosure(date, period = currentClosurePeriod()) {
+  return Boolean(period && date >= period.startDate && date <= period.endDate);
+}
+
+function nextOpenServiceDate(service, startingDate) {
+  const hours = currentBusinessHours();
+  for (let offset = 0; offset < 366; offset++) {
+    const date = addLocalDays(startingDate, offset);
+    const day = hours[weekdayForDate(date)];
+    if (day?.open && day?.[service]) return date;
+  }
+  return null;
+}
+
+function closureMessage(service, period = currentClosurePeriod()) {
+  const nextDate = period ? nextOpenServiceDate(service, addLocalDays(period.endDate, 1)) : null;
+  const serviceName = service === 'orders' ? 'orders' : 'reservations';
+  return `The restaurant is closed from ${period.startDate} through ${period.endDate}. The first available ${serviceName} day is ${nextDate || 'not yet available'}.`;
+}
+
 function serviceIsOpen(service, dateTime = new Date()) {
   const local = zonedParts(dateTime);
   const day = currentBusinessHours()[local.weekday];
-  return Boolean(day?.open && day?.[service] && local.time >= day.opens && local.time < day.closes);
+  return !dateIsWithinClosure(local.date) && Boolean(day?.open && day?.[service] && local.time >= day.opens && local.time < day.closes);
 }
 
 function serviceEnabledToday(service) {
   const local = zonedParts();
   const day = currentBusinessHours()[local.weekday];
-  return Boolean(day?.open && day?.[service]);
+  return !dateIsWithinClosure(local.date) && Boolean(day?.open && day?.[service]);
 }
 
 function dateServiceIsOpen(service, date, time) {
   const day = currentBusinessHours()[weekdayForDate(date)];
-  return Boolean(day?.open && day?.[service] && time >= day.opens && time < day.closes);
+  return !dateIsWithinClosure(date) && Boolean(day?.open && day?.[service] && time >= day.opens && time < day.closes);
 }
 
 function addLocalDays(date, days) {
@@ -341,6 +375,8 @@ function localDateTimeCandidates(date, time) {
 function getAvailableOrderSlots(type, now = new Date()) {
   const current = zonedParts(now);
   const hours = currentBusinessHours();
+  const closurePeriod = currentClosurePeriod();
+  const nextOpenDate = closurePeriod ? nextOpenServiceDate('orders', addLocalDays(closurePeriod.endDate, 1)) : null;
   const deliverySetting = db.prepare('SELECT value FROM restaurant_settings WHERE key = ?').get('delivery');
   const deliveryEnabled = !deliverySetting || deliverySetting.value !== 'closed';
   if (orderingTestMode) {
@@ -354,13 +390,14 @@ function getAvailableOrderSlots(type, now = new Date()) {
       const instant = new Date(timestamp);
       const local = zonedParts(instant);
       if (local.date >= lastDate) break;
+      if (dateIsWithinClosure(local.date, closurePeriod)) continue;
       const key = `${local.date}|${local.time}`;
       if (!seenSlots.has(key)) {
         seenSlots.add(key);
         slots.push({ date: local.date, time: local.time, instant: instant.toISOString() });
       }
     }
-    return { slots, asap: type === 'delivery' && slots.length > 0, testMode: true, today: current.date, timezone: businessTimeZone, serverNow: now.toISOString(), leadMinutes };
+    return { slots, asap: type === 'delivery' && slots.length > 0 && !dateIsWithinClosure(current.date, closurePeriod), testMode: true, today: current.date, timezone: businessTimeZone, serverNow: now.toISOString(), leadMinutes, closurePeriod, nextOpenDate };
   }
   const leadMinutes = type === 'delivery' ? deliveryLeadMinutes : collectionPrepMinutes;
   if (type === 'delivery' && !deliveryEnabled) {
@@ -372,6 +409,7 @@ function getAvailableOrderSlots(type, now = new Date()) {
   const slots = [];
   for (let offset = 0; offset < orderScheduleDays; offset++) {
     const date = addLocalDays(current.date, offset);
+    if (dateIsWithinClosure(date, closurePeriod)) continue;
     const day = hours[weekdayForDate(date)];
     if (!day?.open || !day.orders || (type === 'delivery' && !deliveryEnabled)) continue;
     const [openHour, openMinute] = day.opens.split(':').map(Number);
@@ -385,7 +423,7 @@ function getAvailableOrderSlots(type, now = new Date()) {
       if (instant) slots.push({ date, time, instant: instant.toISOString() });
     }
   }
-  return { slots, asap: asap && slots.length > 0, testMode: false, today: current.date, timezone: businessTimeZone, serverNow: now.toISOString(), leadMinutes };
+  return { slots, asap: asap && slots.length > 0, testMode: false, today: current.date, timezone: businessTimeZone, serverNow: now.toISOString(), leadMinutes, closurePeriod, nextOpenDate };
 }
 
 function allowedMenuDays(raw) {
@@ -795,7 +833,19 @@ app.get('/api/admin/menu', requireAdmin, (req, res) => {
 
 app.get('/api/settings/business-hours', (req, res) => {
   const local = zonedParts();
-  res.json({ timezone: businessTimeZone, hours: currentBusinessHours(), today: local.weekday, todayDate: local.date, openNow: serviceIsOpen('orders') });
+  const closurePeriod = currentClosurePeriod();
+  res.json({
+    timezone: businessTimeZone,
+    hours: currentBusinessHours(),
+    today: local.weekday,
+    todayDate: local.date,
+    openNow: serviceIsOpen('orders'),
+    closurePeriod,
+    nextOpenDates: closurePeriod ? {
+      orders: nextOpenServiceDate('orders', addLocalDays(closurePeriod.endDate, 1)),
+      reservations: nextOpenServiceDate('reservations', addLocalDays(closurePeriod.endDate, 1))
+    } : null
+  });
 });
 
 app.get('/api/order-slots', (req, res) => {
@@ -820,6 +870,22 @@ app.patch('/api/admin/settings/business-hours', requireAdmin, (req, res) => {
   }
   db.prepare('INSERT INTO restaurant_settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value').run('business_hours', JSON.stringify(hours));
   res.json({ hours });
+});
+
+app.patch('/api/admin/settings/closure-period', requireAdmin, (req, res) => {
+  const { startDate, endDate } = req.body;
+  if (!validFutureDate(startDate) || !validFutureDate(endDate) || endDate < startDate) {
+    return res.status(400).json({ error: 'Choose valid closure dates; the end date must be on or after the start date.' });
+  }
+  const period = { startDate, endDate };
+  db.prepare('INSERT INTO restaurant_settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value')
+    .run('closure_period', JSON.stringify(period));
+  res.json({ closurePeriod: period });
+});
+
+app.delete('/api/admin/settings/closure-period', requireAdmin, (req, res) => {
+  db.prepare('DELETE FROM restaurant_settings WHERE key = ?').run('closure_period');
+  res.json({ closurePeriod: null });
 });
 
 app.post('/api/admin/menu-image', requireAdmin, (req, res) => {
@@ -968,6 +1034,11 @@ app.post('/api/orders', rateLimit(10, 15 * 60 * 1000), async (req, res) => {
   const existingRequest = db.prepare('SELECT id, test_mode FROM orders WHERE client_request_id = ?').get(requestId);
   if (existingRequest) return res.status(200).json({ orderId: existingRequest.id, duplicate: true, testMode: Boolean(existingRequest.test_mode) });
   if (!validOrderDate(orderDate)) return res.status(400).json({ error: 'Choose an order date within the next 21 days.' });
+  const requestedOrderDate = orderTime === 'asap' ? zonedParts().date : orderDate;
+  const closurePeriod = currentClosurePeriod();
+  if (dateIsWithinClosure(requestedOrderDate, closurePeriod)) {
+    return res.status(409).json({ error: closureMessage('orders', closurePeriod) });
+  }
   const itemIds = new Set();
   for (const item of requestedItems) {
     const id = Number(item.id), quantity = Number(item.quantity);
@@ -1054,6 +1125,10 @@ app.post('/api/reservations', rateLimit(10, 15 * 60 * 1000), (req, res) => {
   const purpose = cleanText(req.body.purpose, 80);
   const notes = cleanText(req.body.notes, 1000);
   const requestId = cleanText(req.body.requestId, 80);
+  const closurePeriod = currentClosurePeriod();
+  if (validCalendarDate(reservationDate) && dateIsWithinClosure(reservationDate, closurePeriod)) {
+    return res.status(400).json({ error: closureMessage('reservations', closurePeriod) });
+  }
   if (!name || !validEmail(email) || !validPhone(phone) || !validFutureDate(reservationDate) || !Number.isInteger(guests) || guests < 1 || guests > 30 || !dateServiceIsOpen('reservations', reservationDate, reservationTime) || !/^[\da-f-]{36}$/i.test(requestId)) return res.status(400).json({ error: 'Reservations are only accepted on open days and during opening hours.' });
   const existing = db.prepare('SELECT id FROM reservations WHERE client_request_id = ?').get(requestId);
   if (existing) return res.status(200).json({ reservationId: existing.id, duplicate: true });

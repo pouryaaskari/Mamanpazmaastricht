@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <link rel="icon" href="/icons/logomamanpaz.PNG" type="image/png">
-    <link rel="stylesheet" href="style.css?v=notification-forms-ui-6">
+    <link rel="stylesheet" href="style.css?v=checkout-panels-2">
     <title>Checkout | Mamanpaz Maastricht</title>
   </head>
   <body class="menu-page checkout-page">
@@ -16,73 +16,78 @@
       <section class="checkout-card" aria-labelledby="checkout-title">
         <h1 id="checkout-title">Checkout</h1>
         <p class="checkout-intro">Choose how you would like to receive your order.</p>
-        <p id="businessScheduleNotice" class="checkout-notice" role="status"></p>
+        <div id="businessScheduleNotice" class="closure-banner" role="status" aria-live="polite" hidden></div>
         <p id="orderingTestNotice" class="checkout-test-notice" role="status" hidden>TEST MODE — orders are saved as test records. No customer or restaurant email, payment, or delivery action will be triggered.</p>
 
-        <div class="checkout-options" role="radiogroup" aria-label="Order method">
-          <label class="checkout-option">
-            <input type="radio" name="order-method" value="takeaway" checked>
-              <img class="checkout-option-icon" src="icons/takeaway-hand.svg" alt="">
-              <span>Takeaway</span>
-          </label>
-          <label class="checkout-option">
-            <input type="radio" name="order-method" value="delivery">
-              <img class="checkout-option-icon" src="icons/delivery-scooter.svg" alt="">
-              <span>Delivery</span>
-          </label>
+        <div class="checkout-sections">
+          <section class="checkout-panel" aria-labelledby="checkoutDetailsTitle">
+            <h2 class="checkout-section-title" id="checkoutDetailsTitle">Order details</h2>
+            <div class="checkout-options" role="radiogroup" aria-label="Order method">
+              <label class="checkout-option">
+                <input type="radio" name="order-method" value="takeaway" checked>
+                  <img class="checkout-option-icon" src="icons/takeaway-hand.svg" alt="">
+                  <span>Takeaway</span>
+              </label>
+              <label class="checkout-option">
+                <input type="radio" name="order-method" value="delivery">
+                  <img class="checkout-option-icon" src="icons/delivery-scooter.svg" alt="">
+                  <span>Delivery</span>
+              </label>
+            </div>
+            <label class="checkout-time" for="orderDate">
+              <span>Order date</span>
+              <input id="orderDate" type="date" required>
+            </label>
+            <label class="checkout-time" for="orderTime">
+              <span id="orderTimeLabel">Pickup time</span>
+              <select id="orderTime" required>
+                <option value="" selected disabled>Choose a time</option>
+              </select>
+            </label>
+          </section>
+
+          <section class="checkout-panel" aria-labelledby="checkoutOrderTitle">
+            <h2 class="checkout-section-title" id="checkoutOrderTitle">Your order</h2>
+            <div class="checkout-summary">
+              <p id="menuAvailabilityMessage" class="checkout-availability-message" role="status" hidden></p>
+              <ul id="checkoutItems"></ul>
+              <div class="checkout-total" id="checkoutTotal">Total: 0,00 EUR</div>
+              <div class="delivery-fee" id="deliveryFee" hidden></div>
+              <p id="deliveryMinimumMessage" class="delivery-minimum" aria-live="polite">Delivery requires at least 20,00 EUR in food items before the delivery fee. Extra bread does not count toward the minimum.</p>
+            </div>
+            <label class="checkout-instructions" for="instructions">Special instructions<textarea id="instructions" placeholder="Add instructions for your order (optional)"></textarea></label>
+          </section>
+
+          <section class="checkout-panel" aria-labelledby="checkoutContactTitle">
+            <h2 class="checkout-section-title" id="checkoutContactTitle">Contact details</h2>
+            <div class="checkout-fields checkout-contact-fields">
+              <label for="fullName">Name<input id="fullName" type="text" placeholder="Your full name" autocomplete="name" required></label>
+              <label for="phone">Phone number<input id="phone" type="tel" placeholder="Your phone number" autocomplete="tel" required></label>
+              <label for="email">Email address<input id="email" type="email" placeholder="you@example.com" autocomplete="email" required></label>
+            </div>
+            <div class="checkout-remember"><label><input id="rememberDetails" type="checkbox"> Remember my details in this tab</label><button id="clearRememberedDetails" class="checkout-clear-details" type="button" hidden>Clear saved details</button></div>
+          </section>
+
+          <section class="checkout-address checkout-panel" id="checkoutAddress" aria-labelledby="checkoutAddressTitle">
+            <h2 class="checkout-section-title" id="checkoutAddressTitle">Delivery address</h2>
+            <div class="checkout-fields">
+              <label for="street">Street name<input id="street" type="text" placeholder="Street name" minlength="2" maxlength="120" autocomplete="address-line1"></label>
+              <label for="houseNumber">House number<input id="houseNumber" class="house-number-input" type="text" placeholder="45" autocomplete="off"></label>
+              <label for="addressAddition">Addition / apartment (optional)<input id="addressAddition" type="text" autocomplete="address-line2"></label>
+              <label for="postcode">Postcode<input id="postcode" type="text" placeholder="6217 CT" autocomplete="postal-code"></label>
+              <label for="city">City<input id="city" type="text" placeholder="City or municipality" minlength="2" maxlength="100" autocomplete="address-level2"></label>
+              <label for="country">Country<select id="country" autocomplete="country-name"><option value="Netherlands" selected>Netherlands</option><option value="Belgium">Belgium</option></select></label>
+            </div>
+            <p class="delivery-zone" id="deliveryZone" aria-live="polite"></p>
+            <p class="delivery-postcode-notice">Delivery availability is checked by postcode area, not exact address distance. Your address is not sent to an external service.</p>
+            <fieldset class="payment-methods">
+              <legend>Payment method</legend>
+              <label><input type="radio" name="payment-method" value="cash" checked> Cash</label>
+              <label><input type="radio" name="payment-method" value="tikkie"> Tikkie</label>
+            </fieldset>
+            <label class="checkout-delivery-instructions" for="deliveryInstructions">Delivery instructions (optional)<textarea id="deliveryInstructions" autocomplete="off" placeholder="Floor, doorbell, or other delivery details"></textarea></label>
+          </section>
         </div>
-
-        <label class="checkout-time" for="orderDate">
-          <span>Order date</span>
-          <input id="orderDate" type="date" required>
-        </label>
-
-        <label class="checkout-time" for="orderTime">
-          <span id="orderTimeLabel">Pickup time</span>
-          <select id="orderTime" required>
-            <option value="" selected disabled>Choose a time</option>
-          </select>
-        </label>
-
-        <h2 class="checkout-section-title">Your order</h2>
-        <div class="checkout-summary">
-          <p id="menuAvailabilityMessage" class="checkout-availability-message" role="status" hidden></p>
-          <ul id="checkoutItems"></ul>
-          <div class="checkout-total" id="checkoutTotal">Total: 0,00 EUR</div>
-          <div class="delivery-fee" id="deliveryFee" hidden></div>
-          <p id="deliveryMinimumMessage" class="delivery-minimum" aria-live="polite">Delivery requires at least 20,00 EUR in food items before the delivery fee. Extra bread does not count toward the minimum.</p>
-        </div>
-
-        <h2 class="checkout-section-title">Contact details</h2>
-        <div class="checkout-fields checkout-contact-fields">
-          <label for="fullName">Name<input id="fullName" type="text" placeholder="Your full name" autocomplete="name" required></label>
-          <label for="phone">Phone number<input id="phone" type="tel" placeholder="Your phone number" autocomplete="tel" required></label>
-          <label for="email">Email address<input id="email" type="email" placeholder="you@example.com" autocomplete="email" required></label>
-        </div>
-        <div class="checkout-remember"><label><input id="rememberDetails" type="checkbox"> Remember my details in this tab</label><button id="clearRememberedDetails" class="checkout-clear-details" type="button" hidden>Clear saved details</button></div>
-
-        <div class="checkout-address" id="checkoutAddress">
-          <h2 class="checkout-section-title">Delivery address</h2>
-          <div class="checkout-fields">
-            <label for="street">Street name<input id="street" type="text" placeholder="Street name" minlength="2" maxlength="120" autocomplete="address-line1"></label>
-            <label for="houseNumber">House number<input id="houseNumber" class="house-number-input" type="text" placeholder="45" autocomplete="off"></label>
-            <label for="addressAddition">Addition / apartment (optional)<input id="addressAddition" type="text" autocomplete="address-line2"></label>
-            <label for="postcode">Postcode<input id="postcode" type="text" placeholder="6217 CT" autocomplete="postal-code"></label>
-            <label for="city">City<input id="city" type="text" placeholder="City or municipality" minlength="2" maxlength="100" autocomplete="address-level2"></label>
-            <label for="country">Country<select id="country" autocomplete="country-name"><option value="Netherlands" selected>Netherlands</option><option value="Belgium">Belgium</option></select></label>
-          </div>
-          <p class="delivery-zone" id="deliveryZone" aria-live="polite"></p>
-          <p class="delivery-postcode-notice">Delivery availability is checked by postcode area, not exact address distance. Your address is not sent to an external service.</p>
-          <fieldset class="payment-methods">
-            <legend>Payment method</legend>
-            <label><input type="radio" name="payment-method" value="cash" checked> Cash</label>
-            <label><input type="radio" name="payment-method" value="tikkie"> Tikkie</label>
-          </fieldset>
-          <label class="checkout-delivery-instructions" for="deliveryInstructions">Delivery instructions (optional)<textarea id="deliveryInstructions" autocomplete="off" placeholder="Floor, doorbell, or other delivery details"></textarea></label>
-        </div>
-
-        <h2 class="checkout-section-title">Special instructions</h2>
-        <label class="checkout-instructions" for="instructions"><textarea id="instructions" placeholder="Add instructions for your order (optional)"></textarea></label>
 
         <p id="checkoutError" class="checkout-error" role="alert" tabindex="-1" hidden></p>
         <p id="checkoutProgress" class="checkout-progress" role="status" aria-live="polite"></p>
@@ -109,6 +114,82 @@
       </div>
     </div>
 
+    <script>
+    // Shared temporary-closure banner used on the checkout and reservation pages.
+    // Shows a glass banner for any closure that is in effect now or still scheduled; hides it otherwise.
+    (() => {
+      // Always "Monday 28 December" (+ " 2027" when needed), without locale-dependent commas.
+      const dayFormat = (withYear) => ({
+        format(date) {
+          const part = options => new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', ...options }).format(date);
+          return `${part({ weekday: 'long' })} ${part({ day: 'numeric' })} ${part({ month: 'long' })}${withYear ? ` ${part({ year: 'numeric' })}` : ''}`;
+        }
+      });
+      const toDate = value => new Date(`${value}T12:00:00Z`);
+
+      function formatDay(value, today) {
+        const year = value.slice(0, 4);
+        return dayFormat(!today || year !== today.slice(0, 4)).format(toDate(value));
+      }
+
+      function formatRange(period, today) {
+        const crossesYear = period.startDate.slice(0, 4) !== period.endDate.slice(0, 4);
+        const start = crossesYear ? dayFormat(true).format(toDate(period.startDate)) : formatDay(period.startDate, today);
+        const end = formatDay(period.endDate, today);
+        return { start, end, sameDay: period.startDate === period.endDate };
+      }
+
+      function closureSentence(period, today) {
+        const { start, end, sameDay } = formatRange(period, today);
+        return sameDay ? `We're closed on ${start}.` : `We're closed from ${start} until ${end}.`;
+      }
+
+      function reopenSentence(service, nextDate, today) {
+        if (!nextDate) return '';
+        const day = formatDay(nextDate, today);
+        return service === 'reservations'
+          ? `You can book a table again from ${day}.`
+          : `You can order again from ${day}.`;
+      }
+
+      function ensureMarkup(el) {
+        if (el.querySelector('.closure-banner-title')) return;
+        el.innerHTML = '<span class="closure-banner-icon" aria-hidden="true"></span>'
+          + '<div class="closure-banner-body"><strong class="closure-banner-title"></strong>'
+          + '<p class="closure-banner-dates"></p><p class="closure-banner-text"></p></div>';
+      }
+
+      function show(el, { title, dates = '', text = '', tone = 'closure' }) {
+        ensureMarkup(el);
+        el.querySelector('.closure-banner-title').textContent = title;
+        const datesEl = el.querySelector('.closure-banner-dates');
+        datesEl.textContent = dates;
+        datesEl.hidden = !dates;
+        const textEl = el.querySelector('.closure-banner-text');
+        textEl.textContent = text;
+        textEl.hidden = !text;
+        el.dataset.tone = tone;
+        el.hidden = false;
+      }
+
+      function render(el, { period, today, nextDate, service = 'orders' }) {
+        if (!el) return;
+        if (!period || !today || period.endDate < today) {
+          el.hidden = true;
+          return;
+        }
+        const active = period.startDate <= today;
+        const blocked = service === 'reservations' ? 'Reservations are not possible on these days.' : 'Orders are not possible on these days.';
+        show(el, {
+          title: active ? 'We are temporarily closed' : 'Upcoming closure',
+          dates: closureSentence(period, today),
+          text: active ? reopenSentence(service, nextDate, today) : `${blocked} ${reopenSentence(service, nextDate, today)}`.trim()
+        });
+      }
+
+      window.MamanpazClosure = { render, show, formatDay, closureSentence, reopenSentence };
+    })();
+    </script>
     <script src="cart-store.js"></script>
     <script>
       (() => {
@@ -131,6 +212,7 @@
         const closedDayModal = document.getElementById('closedDayModal');
         const closedDayClose = document.getElementById('closedDayClose');
         const closedDayContinue = document.getElementById('closedDayContinue');
+        const closedDayMessage = document.getElementById('closedDayMessage');
         const confirmationModal = document.getElementById('confirmationModal');
         const placeOrder = document.getElementById('placeOrder');
         const deliveryMinimumMessage = document.getElementById('deliveryMinimumMessage');
@@ -145,7 +227,13 @@
         let orderTimesAvailable = false;
         let availableOrderSlots = [];
         let asapAvailable = false;
-        let scheduleNotice = '';
+        let closurePeriod = null;
+        let nextOpenDate = null;
+        const dateIsInClosure = value => Boolean(closurePeriod && value >= closurePeriod.startDate && value <= closurePeriod.endDate);
+        // Closure banner (MamanpazClosure is defined in the inline script above; same code on the reservation page).
+        // Banner problems must never block ordering, so failures are logged and ignored.
+        const showScheduleBanner = (title, text, tone) => { try { window.MamanpazClosure.show(businessScheduleNotice, { title, text, tone }); } catch (error) { console.error('Could not show the schedule notice.', error); } };
+        const renderClosureBanner = () => { try { window.MamanpazClosure.render(businessScheduleNotice, { period: closurePeriod, today: serverToday, nextDate: nextOpenDate, service: 'orders' }); } catch (error) { console.error('Could not show the closure notice.', error); } };
         let availableLeadMinutes = 0;
         let testModeActive = false;
         let serverToday = '';
@@ -223,12 +311,7 @@
           orderTime.innerHTML = options.join('');
           if ([...orderTime.options].some(option => option.value === selectedTime)) orderTime.value = selectedTime;
           orderTime.disabled = !dateSlots.length && !(asapAvailable && orderDate.value === availableOrderSlots[0]?.date);
-          const isDelivery = document.querySelector('input[name="order-method"]:checked').value === 'delivery';
-          businessScheduleNotice.textContent = orderTime.disabled
-            ? 'Ordering is not available on this date. Choose a date with available times.'
-            : asapAvailable && isDelivery && orderTime.value === 'asap'
-              ? `As soon as possible uses the earliest available delivery slot (at least ${availableLeadMinutes} minutes from now).`
-              : scheduleNotice;
+          renderClosureBanner();
           renderCheckoutItems();
         }
 
@@ -261,6 +344,8 @@
             }
             serverToday = data.today;
             testModeActive = Boolean(data.testMode);
+            closurePeriod = data.closurePeriod || null;
+            nextOpenDate = data.nextOpenDate || null;
             document.getElementById('orderingTestNotice').hidden = !testModeActive;
             availableOrderSlots = data.slots;
             asapAvailable = Boolean(data.asap);
@@ -275,12 +360,6 @@
             orderDate.disabled = !availableDates.length;
             availableLeadMinutes = data.leadMinutes;
             const isDelivery = type === 'delivery';
-            scheduleNotice = !orderTimesAvailable
-              ? `${isDelivery ? 'Delivery' : 'Ordering'} has no available time slots. Please contact the restaurant.`
-              : data.testMode ? `Test slots are available while the restaurant is closed. ${isDelivery ? 'Delivery' : 'Pickup'} has a ${data.leadMinutes}-minute minimum lead time.`
-                : data.asap && isDelivery ? `As soon as possible uses the earliest available delivery slot (at least ${data.leadMinutes} minutes from now).`
-                  : data.asap ? ''
-                : `The first scheduled ${isDelivery ? 'delivery' : 'pickup'} is available ${isDelivery ? `at least ${data.leadMinutes} minutes from now` : 'during opening hours'}. Times use ${data.timezone}.`;
             const deliveryOption = document.querySelector('label.checkout-option:has(input[value="delivery"])');
             deliveryOption.classList.toggle('is-disabled', isDelivery && !orderTimesAvailable);
             updateOrderTimeOptions(selectedTime);
@@ -292,10 +371,9 @@
             orderDate.disabled = true;
             orderTime.innerHTML = '<option value="">Order times could not be loaded</option>';
             orderTime.disabled = true;
-            scheduleNotice = '';
-            businessScheduleNotice.textContent = error.name === 'AbortError'
-              ? 'The request for order times timed out. Check that the restaurant server is running, then change order type to try again.'
-              : `${error.message || 'Could not load available times.'} Check that the restaurant server is running, then change order type to try again.`;
+            showScheduleBanner('Order times unavailable', error.name === 'AbortError'
+              ? 'The request for order times timed out. Please try again in a moment or change the order type.'
+              : `${error.message || 'Could not load available times.'} Please try again in a moment or change the order type.`, 'error');
             if (location.hostname === 'localhost' || location.hostname === '127.0.0.1') console.error('[order-slots] request failed', { type, message: error.message });
             renderCheckoutItems();
           }
@@ -306,7 +384,17 @@
           orderDate.focus();
         };
         closedDayClose.addEventListener('click', closeClosedDayNotice);
-        closedDayContinue.addEventListener('click', closeClosedDayNotice);
+        closedDayContinue.addEventListener('click', () => {
+          if (dateIsInClosure(orderDate.value)) {
+            const firstSlotAfterClosure = availableOrderSlots.find(slot => slot.date > closurePeriod.endDate);
+            const suggestedDate = firstSlotAfterClosure?.date || nextOpenDate;
+            if (suggestedDate && availableOrderSlots.some(slot => slot.date === suggestedDate)) {
+              orderDate.value = suggestedDate;
+              updateOrderTimeOptions();
+            }
+          }
+          closeClosedDayNotice();
+        });
 
         function renderCheckoutItems() {
           updateCartAvailability();
@@ -484,7 +572,17 @@
         loadOrderTimes(false);
         orderDate.addEventListener('change', () => {
           const availableDates = new Set(availableOrderSlots.map(slot => slot.date));
-          if (orderDate.value && !availableDates.has(orderDate.value)) closedDayModal.hidden = false;
+          if (orderDate.value && !availableDates.has(orderDate.value)) {
+            if (dateIsInClosure(orderDate.value)) {
+              const nextDate = availableOrderSlots.find(slot => slot.date > closurePeriod.endDate)?.date || nextOpenDate;
+              closedDayMessage.textContent = `${window.MamanpazClosure.closureSentence(closurePeriod, serverToday)} ${window.MamanpazClosure.reopenSentence('orders', nextDate, serverToday)}`.trim();
+              closedDayContinue.textContent = nextDate && availableDates.has(nextDate) ? `Choose ${window.MamanpazClosure.formatDay(nextDate, serverToday)}` : 'Choose another day';
+            } else {
+              closedDayMessage.textContent = "Online orders aren't available on that date. Please choose a day when we're open.";
+              closedDayContinue.textContent = 'Choose another day';
+            }
+            closedDayModal.hidden = false;
+          }
           updateOrderTimeOptions();
         });
         orderTime.addEventListener('change', () => {

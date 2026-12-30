@@ -1162,6 +1162,51 @@ body.admin-page #adminDashboard { color: #fff; background: rgba(48,15,20,0.94); 
 .admin-hours-row input[type="time"] { width: 100%; min-width: 0; }
 .admin-hours-service { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
 .admin-hours-row.is-closed { opacity: .58; }
+.admin-closure-tool { margin-bottom: 18px; }
+.admin-closure-tool h3 { margin: 0 0 8px; color: #f7d8a6; font-size: 1.05rem; }
+.admin-form.admin-closure-fields { display: grid; grid-template-columns: minmax(150px, 1fr) minmax(150px, 1fr) auto; align-items: end; gap: 12px; margin: 14px 0; }
+.admin-closure-fields label { display: grid; gap: 6px; color: rgba(255,255,255,.88); font-weight: 700; }
+.admin-closure-fields input[type="date"] {
+  min-height: 46px;
+  color-scheme: dark;
+  background: linear-gradient(135deg, rgba(255,255,255,.14), rgba(255,255,255,.05));
+  border: 1px solid rgba(255,255,255,.24);
+  border-radius: 12px;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 6px 18px rgba(0,0,0,.16);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+.admin-closure-fields input[type="date"]:focus { outline: 2px solid #f7d8a6; outline-offset: 2px; }
+.admin-closure-fields input[type="date"]::-webkit-calendar-picker-indicator { opacity: .8; cursor: pointer; }
+.admin-closure-fields .events-submit { margin-top: 0; min-height: 46px; white-space: nowrap; }
+.admin-closure-list { display: grid; gap: 8px; margin-top: 4px; }
+.admin-closure-empty { margin: 0; padding: 12px 14px; color: rgba(255,255,255,.65); border: 1px dashed rgba(255,255,255,.18); border-radius: 12px; }
+.admin-closure-item {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px;
+  padding: 14px 16px;
+  background: linear-gradient(135deg, rgba(255,255,255,.12), rgba(255,255,255,.04));
+  border: 1px solid rgba(255,255,255,.16);
+  border-radius: 14px;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.14), 0 10px 26px rgba(0,0,0,.18);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+.admin-closure-item.is-active { border-color: rgba(255,160,140,.45); }
+.admin-closure-badge { padding: 5px 10px; color: #27100b; font-size: .78rem; font-weight: 800; letter-spacing: .03em; text-transform: uppercase; background: #f7d8a6; border-radius: 999px; }
+.admin-closure-item.is-active .admin-closure-badge { color: #fff; background: #c2483a; }
+.admin-closure-range { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; flex: 1 1 260px; }
+.admin-closure-range > span { display: grid; gap: 2px; }
+.admin-closure-range small { color: rgba(255,255,255,.6); font-size: .72rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.admin-closure-range strong { font-size: 1rem; }
+.admin-closure-range .admin-closure-arrow { color: #f7d8a6; font-size: 1.2rem; }
+.admin-closure-days { color: rgba(255,255,255,.72); font-size: .9rem; }
+.admin-closure-remove { padding: 8px 14px; }
+.admin-closure-remove:hover { background: rgba(194,72,58,.35); border-color: rgba(255,160,140,.5); }
+@media (max-width: 640px) {
+  .admin-form.admin-closure-fields { grid-template-columns: 1fr 1fr; }
+  .admin-closure-fields .events-submit { grid-column: 1 / -1; }
+  .admin-closure-remove { margin-left: auto; }
+}
 .admin-day-picker { display: flex; flex-wrap: wrap; gap: 8px 16px; padding: 14px; border: 1px solid var(--panel-border); border-radius: 12px; }
 .admin-day-picker legend { padding: 0 8px; color: var(--brand-gold); font-weight: 700; }
 .admin-day-picker .admin-summary { flex: 1 0 100%; margin: 0; }
@@ -5915,3 +5960,481 @@ body.menu-page.home-page .hero-icon {
     height: 22px;
   }
 }
+
+/* Homepage (phones in portrait and desktop): reviews become a slim trust strip below the
+   centred hero, followed by an ornamental divider and the story card. */
+@media (max-width: 860px) and (orientation: portrait), (min-width: 861px) {
+  /* Hero is centred on the first screen (--home-hero-h is measured by site.js);
+     the reviews strip follows directly and the story card starts right after,
+     so the page flows naturally when scrolling. svh avoids address-bar jumps. */
+  body.menu-page.home-page .home-stage {
+    display: block;
+    min-height: 0;
+    padding-top: max(calc(78px + env(safe-area-inset-top)), calc(50svh - var(--home-hero-h, 200px) / 2));
+    padding-bottom: 0;
+  }
+  body.menu-page.home-page .home-stage > .main-page { margin: 0; }
+  body.menu-page.home-page .home-stage > .home-reviews { margin: 10px 0 0; }
+
+  body.menu-page.home-page .home-reviews {
+    display: grid;
+    grid-template-columns: 30px minmax(0, 1fr);
+    align-items: center;
+    column-gap: 10px;
+    width: 100%;
+    margin-inline: 0;
+    padding: 8px 10px 8px 12px;
+    border-radius: 999px;
+    background: rgba(43,6,10,.55);
+  }
+  body.menu-page.home-page .home-reviews.has-expanded-review { border-radius: 18px; align-items: start; }
+  body.menu-page.home-page .home-reviews .reviews-heading { grid-column: 1; margin: 0; }
+  body.menu-page.home-page .home-reviews .reviews-heading > div,
+  body.menu-page.home-page .home-reviews .reviews-intro,
+  body.menu-page.home-page .home-reviews .reviews-link,
+  body.menu-page.home-page .home-reviews .reviewer-avatar,
+  body.menu-page.home-page .home-reviews .reviewer span:not(.reviewer-avatar) { display: none; }
+  body.menu-page.home-page .home-reviews .google-mark { flex: 0 0 30px; width: 30px; height: 30px; font-size: 1rem; }
+  body.menu-page.home-page .home-reviews .review-carousel { grid-column: 2; }
+
+  body.menu-page.home-page .home-reviews .home-review-card {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 1px 6px;
+  }
+  body.menu-page.home-page .home-reviews .review-slide.is-active:not([hidden]) { display: grid; }
+  body.menu-page.home-page .home-reviews .review-stars { grid-column: 1; grid-row: 1; font-size: 0; line-height: 1; }
+  body.menu-page.home-page .home-reviews .review-stars::before { font-size: .72rem; letter-spacing: 1px; }
+  body.menu-page.home-page .home-reviews .reviewer { grid-column: 2; grid-row: 1; justify-self: start; justify-content: flex-start; width: auto; max-width: 100%; margin: 0; min-width: 0; }
+  body.menu-page.home-page .home-reviews .reviewer > div { display: block; min-width: 0; }
+  body.menu-page.home-page .home-reviews .reviewer strong::before { content: "· "; color: rgba(247,216,166,.6); }
+  body.menu-page.home-page .home-reviews .reviewer strong { display: block; overflow: hidden; color: rgba(255,255,255,.7); font-size: .7rem; font-weight: 600; text-align: left; white-space: nowrap; text-overflow: ellipsis; }
+  body.menu-page.home-page .home-reviews .review-read-more {
+    grid-column: 3; grid-row: 1 / span 2;
+    min-height: 26px; padding: 2px 9px; font-size: .66rem;
+  }
+  body.menu-page.home-page .home-reviews .home-review-card .review-text { grid-column: 1 / 3; grid-row: 2; min-width: 0; width: 100%; padding-left: 2px; box-sizing: border-box; }
+  body.menu-page.home-page .home-reviews .home-review-card .review-text p { font-size: .76rem; line-height: 1.3; font-style: italic; }
+  body.menu-page.home-page .home-reviews .review-text:not(.is-expanded) p:first-child { -webkit-line-clamp: 1; }
+  body.menu-page.home-page .home-reviews .review-text.is-expanded { grid-column: 1 / -1; grid-row: 3; max-height: 40vh; overflow: auto; }
+  body.menu-page.home-page .home-reviews .home-review-card.is-expanded-review {
+    padding: 0; background: transparent; border: 0; box-shadow: none; max-height: none;
+  }
+  body.menu-page.home-page .home-reviews .home-review-card.is-expanded-review .review-read-more { grid-row: 1; }
+
+  body.menu-page.home-page .home-about {
+    position: relative;
+    margin: 100px auto 28px;
+  }
+  /* Story card: kicker and title sit above the photo on phones. */
+  body.menu-page.home-page .home-about {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+  body.menu-page.home-page .home-about-copy { display: contents; }
+  body.menu-page.home-page .home-about-copy .events-kicker { order: -2; margin: 0 0 8px; text-align: center; }
+  body.menu-page.home-page .home-about-copy h2 { order: -1; margin: 0 0 18px; text-align: center; }
+  body.menu-page.home-page .home-about > img { margin: 0 0 20px; }
+  body.menu-page.home-page .home-about-link { align-self: flex-start; }
+
+  /* Ornamental divider between the reviews strip and the story card. */
+  body.menu-page.home-page .home-about::before,
+  body.menu-page.home-page .home-about::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    pointer-events: none;
+  }
+  body.menu-page.home-page .home-about::before {
+    top: -50px;
+    width: min(220px, 60%);
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(247,216,166,.75) 38%, transparent 44%, transparent 56%, rgba(247,216,166,.75) 62%, transparent);
+    transform: translateX(-50%);
+  }
+  body.menu-page.home-page .home-about::after {
+    top: -55px;
+    width: 9px;
+    height: 9px;
+    background: var(--brand-gold);
+    border-radius: 1px;
+    box-shadow: 0 0 12px rgba(247,216,166,.55);
+    transform: translateX(-50%) rotate(45deg);
+  }
+}
+
+/* Checkout: glass banner that only appears for a current or upcoming temporary closure. */
+.closure-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  margin: 4px 0 18px;
+  padding: 14px 16px;
+  color: #fff;
+  text-align: left;
+  background: linear-gradient(135deg, rgba(255,255,255,.14), rgba(255,255,255,.04));
+  border: 1px solid rgba(247,216,166,.38);
+  border-radius: 16px;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.16), 0 14px 34px rgba(0,0,0,.28);
+  backdrop-filter: blur(14px) saturate(130%);
+  -webkit-backdrop-filter: blur(14px) saturate(130%);
+  animation: closure-banner-in .35s ease both;
+}
+.closure-banner[hidden] { display: none; }
+.closure-banner-icon {
+  position: relative;
+  flex: 0 0 38px;
+  width: 38px;
+  height: 38px;
+  background: radial-gradient(circle at 30% 30%, rgba(255,231,192,.35), rgba(247,216,166,.12));
+  border: 1px solid rgba(247,216,166,.5);
+  border-radius: 50%;
+}
+/* Calendar-with-pause glyph drawn in CSS so no extra asset is needed. */
+.closure-banner-icon::before {
+  content: "";
+  position: absolute;
+  inset: 10px 10px 9px;
+  border: 2px solid #f7d8a6;
+  border-top-width: 4px;
+  border-radius: 3px;
+}
+.closure-banner-icon::after {
+  content: "";
+  position: absolute;
+  top: 18px;
+  left: 50%;
+  width: 7px;
+  height: 7px;
+  border-inline: 2px solid #f7d8a6;
+  transform: translateX(-50%);
+}
+.closure-banner-body { min-width: 0; }
+.closure-banner-title {
+  display: block;
+  margin: 1px 0 3px;
+  color: #f7d8a6;
+  font: 700 1rem/1.3 Geist, sans-serif;
+}
+.closure-banner-dates {
+  margin: 0 0 3px;
+  color: #fff;
+  font: 600 .98rem/1.45 Geist, sans-serif;
+}
+.closure-banner-dates[hidden],
+.closure-banner-text[hidden] { display: none; }
+.closure-banner-text {
+  margin: 0;
+  color: rgba(255,255,255,.86);
+  font: .9rem/1.5 Geist, sans-serif;
+}
+.closure-banner[data-tone="error"] { border-color: rgba(255,160,140,.5); }
+.closure-banner[data-tone="error"] .closure-banner-title { color: #ffc9bd; }
+@keyframes closure-banner-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) { .closure-banner { animation: none; } }
+@media (max-width: 560px) {
+  .closure-banner { gap: 11px; padding: 12px 13px; border-radius: 14px; }
+  .closure-banner-icon { flex-basis: 32px; width: 32px; height: 32px; }
+  .closure-banner-icon::before { inset: 8px 8px 7px; }
+  .closure-banner-icon::after { top: 15px; width: 6px; height: 6px; }
+  .closure-banner-title { font-size: .94rem; }
+  .closure-banner-text { font-size: .84rem; }
+  .closure-banner-dates { font-size: .92rem; }
+}
+
+/* Desktop homepage: switch the absolutely positioned hero/reviews to the same flow layout as mobile. */
+@media (min-width: 861px) {
+  body.menu-page.home-page .home-stage {
+    padding-top: max(124px, calc(50svh - var(--home-hero-h, 230px) / 2));
+    padding-inline: 24px;
+  }
+  body.menu-page.home-page .home-stage > .main-page,
+  body.menu-page.home-page .home-stage > .home-reviews {
+    position: relative;
+    inset: auto;
+    width: min(620px, 100%);
+    margin-inline: auto;
+    transform: none;
+  }
+  body.menu-page.home-page .home-stage > .home-reviews {
+    height: auto;
+    min-height: 0;
+    max-height: none;
+    margin-top: 12px;
+    overflow: visible;
+    padding: 9px 12px 9px 14px;
+    background: rgba(43,6,10,.55);
+    border: 1px solid rgba(247,216,166,.24);
+    box-shadow: 0 20px 50px rgba(5,5,5,.42);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
+  body.menu-page.home-page .home-reviews .review-carousel { display: block; flex: none; min-width: 0; }
+  body.menu-page.home-page .home-reviews .review-carousel-stage { display: block; height: auto; min-height: 0; overflow: visible; background: transparent; }
+  body.menu-page.home-page .home-reviews .review-slide,
+  body.menu-page.home-page .home-reviews .review-slide.is-active {
+    position: relative;
+    inset: auto;
+    display: none;
+    width: 100%;
+    height: auto;
+    margin: 0;
+    padding: 0;
+    opacity: 1;
+    text-align: left;
+    transition: none;
+  }
+  body.menu-page.home-page .home-reviews .review-slide.is-active:not([hidden]) { display: grid; }
+  body.menu-page.home-page .home-reviews .review-slide.is-fading,
+  body.menu-page.home-page .home-reviews .review-slide[hidden] { display: none; }
+  body.menu-page.home-page .home-reviews .review-text:not(.is-expanded) p:not(:first-child) { display: none; }
+  body.menu-page.home-page .home-reviews .review-text:not(.is-expanded) p:first-child {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+  }
+  body.menu-page.home-page .home-reviews .review-text { max-height: none; overflow: visible; }
+  body.menu-page.home-page .home-reviews .review-read-more { display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+  body.menu-page.home-page .home-reviews .home-review-card .review-text p { font-size: .84rem; }
+  body.menu-page.home-page .home-reviews .reviewer strong { font-size: .76rem; }
+
+  /* Story card: titles across the top, then photo and story side by side. */
+  body.menu-page.home-page .home-about {
+    display: grid;
+    grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+    grid-template-rows: auto auto auto 1fr;
+    column-gap: clamp(24px, 4vw, 52px);
+    margin: 110px auto 48px;
+  }
+  body.menu-page.home-page .home-about-copy .events-kicker,
+  body.menu-page.home-page .home-about-copy h2 { grid-column: 1 / -1; }
+  body.menu-page.home-page .home-about-copy .events-kicker { grid-row: 1; }
+  body.menu-page.home-page .home-about-copy h2 { grid-row: 2; margin-bottom: clamp(22px, 3vw, 34px); }
+  body.menu-page.home-page .home-about > img { grid-column: 1; grid-row: 3 / span 2; align-self: start; margin: 0; }
+  body.menu-page.home-page .home-about-copy > p:not(.events-kicker) { grid-column: 2; grid-row: 3; }
+  body.menu-page.home-page .home-about-link { grid-column: 2; grid-row: 4; align-self: start; justify-self: start; }
+  body.menu-page.home-page .home-about::before { top: -55px; }
+  body.menu-page.home-page .home-about::after { top: -60px; }
+}
+
+/* Reservation page: each form section in its own glass panel */
+body.checkout-page .reservation-sections {
+  display: grid;
+  gap: 22px;
+  margin: 8px 0 26px;
+}
+body.checkout-page .reservation-section {
+  min-width: 0;
+  margin: 0;
+  padding: 22px 22px 24px;
+  background: linear-gradient(135deg, rgba(255,255,255,.11), rgba(255,255,255,.03));
+  border: 1px solid rgba(255,255,255,.18);
+  border-radius: 18px;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.14), 0 14px 34px rgba(0,0,0,.22);
+  backdrop-filter: blur(12px) saturate(125%);
+  -webkit-backdrop-filter: blur(12px) saturate(125%);
+}
+body.checkout-page .reservation-section .checkout-section-title {
+  margin: 0 0 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(247,216,166,.22);
+}
+body.checkout-page .reservation-section .reservation-fields,
+body.checkout-page .reservation-section .reservation-purpose {
+  margin-bottom: 0;
+}
+body.checkout-page .reservation-section .reservation-fields + .reservation-purpose {
+  margin-top: 18px;
+}
+@media (max-width: 860px) {
+  body.checkout-page .reservation-sections { gap: 18px; margin-bottom: 22px; }
+  body.checkout-page .reservation-section { padding: 16px 14px 18px; border-radius: 16px; }
+  body.checkout-page .reservation-section .checkout-section-title { margin-bottom: 12px; padding-bottom: 10px; }
+  body.checkout-page .reservation-section .reservation-fields + .reservation-purpose { margin-top: 20px; }
+}
+
+/* Reservation page: main card 5px from the screen edges on mobile */
+@media (max-width: 860px) {
+  body.menu-page.checkout-page .reservation-shell {
+    width: 100%;
+    max-width: none;
+    margin-inline: 0;
+    padding-inline: 0;
+    box-sizing: border-box;
+  }
+  body.menu-page.checkout-page .reservation-shell .reservation-card {
+    width: auto;
+    max-width: none;
+    margin-inline: 10px;
+    box-sizing: border-box;
+  }
+}
+
+/* Reservation page: restaurant photo behind the "Make a reservation" card */
+body.menu-page.reservation-page {
+  background: transparent;
+}
+html:has(body.reservation-page) {
+  background: #1d0b0c;
+}
+body.menu-page.reservation-page::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-color: #1d0b0c;
+  background-image:
+    linear-gradient(180deg, rgba(20,6,8,.55) 0%, rgba(20,6,8,.42) 45%, rgba(20,6,8,.68) 100%),
+    url("./backgroundpics/optimized/reservation-background.jpg");
+  background-position: center, center 55%;
+  background-repeat: no-repeat;
+  background-size: cover;
+}
+
+/* Reservation page: logo + back button centred between page top and the card */
+body.menu-page.reservation-page {
+  --resv-top-band: 96px;        /* distance from page top to the card */
+}
+body.menu-page.reservation-page .reservation-shell {
+  padding-top: var(--resv-top-band);
+}
+body.menu-page.reservation-page > .page-brand {
+  top: calc((var(--resv-top-band) - 78px) / 2);
+  height: 78px;
+}
+body.menu-page.reservation-page > .checkout-back {
+  top: calc((var(--resv-top-band) - 64px) / 2);
+}
+@media (max-width: 860px) {
+  body.menu-page.reservation-page {
+    --resv-top-band: calc(76px + env(safe-area-inset-top));
+    position: relative;
+  }
+  body.menu-page.reservation-page > .page-brand {
+    display: block !important;
+    position: absolute;
+    z-index: 100;
+    top: calc(env(safe-area-inset-top) + (76px - 58px) / 2);
+    left: 14px;
+    right: auto;
+    height: 58px;
+  }
+  body.menu-page.reservation-page > .checkout-back {
+    position: absolute;
+    z-index: 100;
+    top: calc(env(safe-area-inset-top) + (76px - 52px) / 2);
+    right: 14px;
+    left: auto;
+    margin: 0;
+  }
+}
+
+/* ===== Checkout page: same treatment as the reservation page ===== */
+/* Sections in their own glass panels */
+body.checkout-page .checkout-sections {
+  display: grid;
+  gap: 22px;
+  margin: 8px 0 26px;
+}
+body.checkout-page .checkout-panel {
+  min-width: 0;
+  margin: 0;
+  padding: 22px 22px 24px;
+  background: linear-gradient(135deg, rgba(255,255,255,.11), rgba(255,255,255,.03));
+  border: 1px solid rgba(255,255,255,.18);
+  border-radius: 18px;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.14), 0 14px 34px rgba(0,0,0,.22);
+  backdrop-filter: blur(12px) saturate(125%);
+  -webkit-backdrop-filter: blur(12px) saturate(125%);
+}
+body.checkout-page .checkout-panel.checkout-address { display: none; }
+body.checkout-page .checkout-panel.checkout-address.visible { display: block; }
+body.checkout-page .checkout-panel .checkout-section-title {
+  margin: 0 0 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(247,216,166,.22);
+}
+body.checkout-page .checkout-panel > :last-child { margin-bottom: 0; }
+body.checkout-page .checkout-panel .checkout-summary { margin-bottom: 20px; }
+@media (max-width: 860px) {
+  body.checkout-page .checkout-sections { gap: 18px; margin-bottom: 22px; }
+  body.checkout-page .checkout-panel { padding: 16px 14px 18px; border-radius: 16px; }
+  body.checkout-page .checkout-panel .checkout-section-title { margin-bottom: 12px; padding-bottom: 10px; }
+}
+
+/* Delivery photo behind the checkout card */
+body.menu-page.checkout-page:not(.reservation-page) { background: transparent; }
+html:has(body.checkout-page:not(.reservation-page)) { background: #1d0b0c; }
+body.menu-page.checkout-page:not(.reservation-page)::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-color: #1d0b0c;
+  background-image:
+    linear-gradient(180deg, rgba(20,6,8,.6) 0%, rgba(20,6,8,.48) 45%, rgba(20,6,8,.72) 100%),
+    url("./backgroundpics/optimized/delivery-background.jpg");
+  background-position: center, center 60%;
+  background-repeat: no-repeat;
+  background-size: cover;
+}
+
+/* Logo + back button centred between page top and the card */
+body.menu-page.checkout-page:not(.reservation-page) {
+  --resv-top-band: 96px;
+}
+body.menu-page.checkout-page:not(.reservation-page) .checkout-shell {
+  padding-top: var(--resv-top-band);
+}
+body.menu-page.checkout-page:not(.reservation-page) > .page-brand {
+  top: calc((var(--resv-top-band) - 78px) / 2);
+  height: 78px;
+}
+body.menu-page.checkout-page:not(.reservation-page) > .checkout-back {
+  top: calc((var(--resv-top-band) - 64px) / 2);
+}
+@media (max-width: 860px) {
+  body.menu-page.checkout-page:not(.reservation-page) {
+    --resv-top-band: calc(76px + env(safe-area-inset-top));
+    position: relative;
+  }
+  body.menu-page.checkout-page:not(.reservation-page) > .page-brand {
+    display: block !important;
+    position: absolute;
+    z-index: 100;
+    top: calc(env(safe-area-inset-top) + (76px - 58px) / 2);
+    left: 14px;
+    right: auto;
+    height: 58px;
+  }
+  body.menu-page.checkout-page:not(.reservation-page) > .checkout-back {
+    position: absolute;
+    z-index: 100;
+    top: calc(env(safe-area-inset-top) + (76px - 52px) / 2);
+    right: 14px;
+    left: auto;
+    margin: 0;
+  }
+  /* card 10px from the screen edges */
+  body.menu-page.checkout-page:not(.reservation-page) .checkout-shell {
+    width: 100%;
+    max-width: none;
+    margin-inline: 0;
+    padding-inline: 0;
+    box-sizing: border-box;
+  }
+  body.menu-page.checkout-page:not(.reservation-page) .checkout-shell .checkout-card {
+    width: auto;
+    max-width: none;
+    margin-inline: 10px;
+    box-sizing: border-box;
+  }
+}
+body.checkout-page .checkout-panel .payment-methods { margin-bottom: 18px; }

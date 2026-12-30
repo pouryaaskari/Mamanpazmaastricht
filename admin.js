@@ -1,5 +1,5 @@
 (() => {
-  const state = { menu: [], orders: [], reservations: [], inquiries: [], notifications: [], testNotifications: [], deliveryPostcodes: [], hours: null, todayWeekday: '', hasLoaded: false, refreshing: false, notificationGranted: false, notificationSupported: false, soundBlockedNoticeShown: false, emailConfigured: false, emailFailureAnnouncements: new Set(), activeAlertIds: new Set(), orderStatuses: new Map(), reservationStatuses: new Map(), orderDateFilter: '', reservationDateFilter: '', hoursDirty: false };
+  const state = { menu: [], orders: [], reservations: [], inquiries: [], notifications: [], testNotifications: [], deliveryPostcodes: [], hours: null, closurePeriod: null, todayWeekday: '', hasLoaded: false, refreshing: false, notificationGranted: false, notificationSupported: false, soundBlockedNoticeShown: false, emailConfigured: false, emailFailureAnnouncements: new Set(), activeAlertIds: new Set(), orderStatuses: new Map(), reservationStatuses: new Map(), orderDateFilter: '', reservationDateFilter: '', hoursDirty: false };
   const $ = id => document.getElementById(id);
   const escapeHtml = value => String(value ?? '').replace(/[&<>'"]/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' })[character]);
 
@@ -328,6 +328,35 @@
     root.querySelectorAll('[data-hours-open]').forEach(input => input.addEventListener('change', () => { state.hoursDirty = true; input.closest('.admin-hours-row').classList.toggle('is-closed', !input.checked); }));
   }
 
+  function formatClosureDate(value) {
+    return new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(`${value}T12:00:00Z`));
+  }
+
+  function renderClosurePeriod(period, todayDate) {
+    state.closurePeriod = period;
+    const start = $('closureStartDate');
+    const end = $('closureEndDate');
+    start.min = todayDate;
+    end.min = start.value || todayDate;
+    const list = $('closurePeriodStatus');
+    if (!period) {
+      list.innerHTML = '<p class="admin-closure-empty">No temporary closure is scheduled.</p>';
+      return;
+    }
+    const active = todayDate >= period.startDate && todayDate <= period.endDate;
+    const days = Math.round((Date.parse(`${period.endDate}T12:00:00Z`) - Date.parse(`${period.startDate}T12:00:00Z`)) / 86400000) + 1;
+    list.innerHTML = `<div class="admin-closure-item${active ? ' is-active' : ''}">
+      <span class="admin-closure-badge">${active ? 'Closed now' : 'Scheduled'}</span>
+      <div class="admin-closure-range">
+        <span><small>From</small><strong>${escapeHtml(formatClosureDate(period.startDate))}</strong></span>
+        <span class="admin-closure-arrow" aria-hidden="true">→</span>
+        <span><small>To</small><strong>${escapeHtml(formatClosureDate(period.endDate))}</strong></span>
+      </div>
+      <span class="admin-closure-days">${days} day${days === 1 ? '' : 's'}</span>
+      <button class="admin-secondary admin-closure-remove" type="button" data-remove-closure>Remove</button>
+    </div>`;
+  }
+
   function currentHoursForm() {
     return Object.fromEntries(weekDays.map(day => {
       const row = $(`hoursPanel`).querySelector(`[data-hours-row="${day}"]`);
@@ -568,6 +597,7 @@
     $('emailConfigMessage').textContent = notifications.configured ? 'Unsent emails remain queued and can be retried.' : 'Email is not configured. Order and reservation emails remain queued until SMTP settings are added.';
     $('deliveryOpen').checked = delivery.open;
     renderBusinessHours(business.hours);
+    renderClosurePeriod(business.closurePeriod, business.todayDate);
     renderOverview(); renderMenu(); renderOrders(); renderReservations(); renderInquiries(); renderEmailQueue(); renderEmailFailures(); renderDeliveryPostcodes();
     notifyNewRecords({ orders: state.orders, reservations: state.reservations, inquiries: state.inquiries });
     state.hasLoaded = true;
@@ -688,6 +718,39 @@
     $('saveBusinessHours').addEventListener('click', async () => {
       try { const result = await api('/api/admin/settings/business-hours', { method: 'PATCH', body: JSON.stringify({ hours: currentHoursForm() }) }); state.hoursDirty = false; renderBusinessHours(result.hours); $('hoursMessage').textContent = 'Opening hours saved.'; await loadAll(); }
       catch (error) { $('hoursMessage').textContent = error.message; }
+    });
+
+    $('closureStartDate').addEventListener('input', () => {
+      $('closureEndDate').min = $('closureStartDate').value || state.todayDate;
+      if ($('closureEndDate').value && $('closureEndDate').value < $('closureStartDate').value) $('closureEndDate').value = $('closureStartDate').value;
+    });
+    $('saveClosurePeriod').addEventListener('click', async () => {
+      try {
+        await api('/api/admin/settings/closure-period', {
+          method: 'PATCH',
+          body: JSON.stringify({ startDate: $('closureStartDate').value, endDate: $('closureEndDate').value })
+        });
+        $('closureStartDate').value = '';
+        $('closureEndDate').value = '';
+        $('closurePeriodMessage').textContent = 'Closure saved. New orders and reservation requests are blocked on these dates.';
+        await loadAll();
+      } catch (error) {
+        $('closurePeriodMessage').textContent = error.message;
+      }
+    });
+    $('closurePeriodStatus').addEventListener('click', async event => {
+      const button = event.target.closest('[data-remove-closure]');
+      if (!button) return;
+      if (!confirm('Remove this temporary closure? Orders and reservations will open again on these dates.')) return;
+      button.disabled = true;
+      try {
+        await api('/api/admin/settings/closure-period', { method: 'DELETE' });
+        $('closurePeriodMessage').textContent = 'Temporary closure removed.';
+        await loadAll();
+      } catch (error) {
+        button.disabled = false;
+        $('closurePeriodMessage').textContent = error.message;
+      }
     });
 
     $('adminSoundEnabled').checked = localStorage.getItem('mamanpaz_admin_sound') !== 'off';

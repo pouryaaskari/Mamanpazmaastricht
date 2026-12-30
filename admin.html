@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#4b1117">
     <link rel="icon" href="/icons/logomamanpaz.PNG" type="image/png">
     <link rel="manifest" href="/manifest.webmanifest">
-    <link rel="stylesheet" href="/style.css?v=staff-dashboard-13">
+    <link rel="stylesheet" href="/style.css?v=staff-dashboard-15">
     <title>Staff Dashboard | Mamanpaz Maastricht</title>
   </head>
   <body class="admin-page">
@@ -130,13 +130,24 @@
         <section id="hoursPanel" class="admin-panel" hidden>
           <h2>Opening hours and ordering days</h2>
           <p class="admin-summary">Business times use Europe/Amsterdam. Closed days block both new orders and reservation requests.</p>
+          <section class="admin-tool admin-closure-tool" aria-labelledby="closurePeriodTitle">
+            <h3 id="closurePeriodTitle">Temporary closure</h3>
+            <p class="admin-summary">Block new orders and reservation requests for a holiday or another period. The start and end dates are both included; existing bookings are not changed.</p>
+            <div class="admin-closure-fields admin-form">
+              <label for="closureStartDate">From<input id="closureStartDate" type="date" required></label>
+              <label for="closureEndDate">To<input id="closureEndDate" type="date" required></label>
+              <button id="saveClosurePeriod" class="events-submit" type="button">Save closure</button>
+            </div>
+            <div id="closurePeriodStatus" class="admin-closure-list" aria-live="polite"></div>
+            <p id="closurePeriodMessage" class="admin-message" aria-live="polite"></p>
+          </section>
           <div id="restaurantHours" class="admin-hours-grid"></div>
           <button id="saveBusinessHours" class="events-submit" type="button">Save opening hours</button>
           <p id="hoursMessage" class="admin-message" aria-live="polite"></p>
         </section>
       </section>
     </main>
-    <script src="/admin.js?v=staff-notification-sound-12"></script>
+    <script src="/admin.js?v=staff-closure-14"></script>
     <script>if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('/sw.js').catch(() => {});</script>
   </body>
 </html>

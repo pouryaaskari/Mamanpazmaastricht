@@ -105,3 +105,14 @@
     window.setTimeout(() => button.classList.remove('button-pressed'), 260);
   });
 })();
+
+// Mobile homepage: measure the hero card so CSS can centre it on the first screen.
+(() => {
+  const stage = document.querySelector('.home-page .home-stage');
+  const hero = stage?.querySelector('.main-page');
+  if (!hero) return;
+  const update = () => stage.style.setProperty('--home-hero-h', `${hero.offsetHeight}px`);
+  update();
+  if ('ResizeObserver' in window) new ResizeObserver(update).observe(hero);
+  else window.addEventListener('resize', update);
+})();

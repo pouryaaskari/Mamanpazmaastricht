@@ -83,6 +83,7 @@
       fetch('/api/settings/order-mode')
     ]);
     const testMode = modeResponse.ok && (await modeResponse.json()).testMode;
+    const business = hoursResponse.ok ? await hoursResponse.json() : null;
     document.querySelector('.menu-test-mode-notice')?.remove();
     if (testMode) {
       const notice = document.createElement('div');
@@ -98,10 +99,18 @@
       document.querySelector('.center-panel')?.prepend(notice);
     }
     document.querySelector('.ordering-closed-notice')?.remove();
-    if (hoursResponse.ok && !(await hoursResponse.json()).openNow && !testMode) {
+    if (business && !business.openNow && !testMode) {
       const notice = document.createElement('div');
       notice.className = 'delivery-closed-notice ordering-closed-notice';
-      notice.textContent = 'Online ordering is currently closed. Please visit us during opening hours or contact the restaurant.';
+      const period = business.closurePeriod;
+      const isWithinClosure = period && business.todayDate >= period.startDate && business.todayDate <= period.endDate;
+      if (isWithinClosure) {
+        const formatDay = value => new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(`${value}T12:00:00Z`));
+        const nextDate = business.nextOpenDates?.orders;
+        notice.textContent = `We're closed from ${formatDay(period.startDate)} until ${formatDay(period.endDate)}.${nextDate ? ` You can order again from ${formatDay(nextDate)}.` : ''}`;
+      } else {
+        notice.textContent = 'Online ordering is currently closed. Please visit us during opening hours or contact the restaurant.';
+      }
       document.querySelector('.center-panel')?.prepend(notice);
     }
     } finally { menuLoadInProgress = false; }

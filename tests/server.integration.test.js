@@ -545,6 +545,57 @@ test('order slots are future dated and enforce type-specific lead times', async 
   assert.equal(invalid.response.status, 400);
 });
 
+test('staff can schedule a closure that blocks orders and reservations through the first open day after it', async () => {
+  const addDays = (date, days) => {
+    const next = new Date(`${date}T12:00:00Z`);
+    next.setUTCDate(next.getUTCDate() + days);
+    return next.toISOString().slice(0, 10);
+  };
+  const today = (await request('/api/settings/business-hours')).body.todayDate;
+  const startDate = addDays(today, 2);
+  const endDate = addDays(today, 5);
+  const unauthorized = await request('/api/admin/settings/closure-period', jsonOptions('PATCH', { startDate, endDate }));
+  assert.equal(unauthorized.response.status, 401);
+  const invalidRange = await request('/api/admin/settings/closure-period', jsonOptions('PATCH', { startDate: endDate, endDate: startDate }, adminCookie));
+  assert.equal(invalidRange.response.status, 400);
+
+  const saved = await request('/api/admin/settings/closure-period', jsonOptions('PATCH', { startDate, endDate }, adminCookie));
+  assert.equal(saved.response.status, 200);
+  assert.deepEqual(saved.body.closurePeriod, { startDate, endDate });
+  const business = await request('/api/settings/business-hours');
+  assert.deepEqual(business.body.closurePeriod, { startDate, endDate });
+  const nextOpenDate = business.body.nextOpenDates.orders;
+  assert(nextOpenDate > endDate, 'the next open ordering day follows the inclusive closure range');
+  assert(business.body.nextOpenDates.reservations > endDate, 'the next reservation day follows the inclusive closure range');
+
+  for (const type of ['pickup', 'delivery']) {
+    const slots = await request(`/api/order-slots?type=${type}`);
+    assert.equal(slots.response.status, 200);
+    assert(slots.body.slots.length > 0);
+    assert(slots.body.slots.every(slot => slot.date < startDate || slot.date > endDate), `${type} slots exclude every closure date`);
+    assert(slots.body.slots.some(slot => slot.date === nextOpenDate), `${type} includes the next open day`);
+  }
+
+  const closedReservation = await request('/api/reservations', jsonOptions('POST', {
+    requestId: crypto.randomUUID(),
+    name: 'Holiday Closure Guest',
+    email: 'holiday-reservation@example.invalid',
+    phone: '+31612345678',
+    date: startDate,
+    time: '17:00',
+    guests: 2,
+    purpose: 'dinner',
+    notes: ''
+  }));
+  assert.equal(closedReservation.response.status, 400);
+  assert.match(closedReservation.body.error, new RegExp(`${startDate}.*${endDate}.*${business.body.nextOpenDates.reservations}`));
+
+  const removed = await request('/api/admin/settings/closure-period', jsonOptions('DELETE', {}, adminCookie));
+  assert.equal(removed.response.status, 200);
+  assert.equal(removed.body.closurePeriod, null);
+  assert.equal((await request('/api/settings/business-hours')).body.closurePeriod, null);
+});
+
 test('live schedules orders for upcoming open days while closed and uses 30-minute lead times', async () => {
   const normalRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'mamanpaz-normal-schedule-'));
   const port = await freePort();
@@ -718,6 +769,32 @@ test('live schedules orders for upcoming open days while closed and uses 30-minu
     assert.equal(closedDayReservation.status, 400, 'reservations are rejected for a future day when reservations are closed');
 
     await setHours(true);
+    const closureStartDate = tomorrowDate;
+    const closureEndDate = closedDateValue;
+    const savedClosure = await fetch(`${url}/api/admin/settings/closure-period`, jsonOptions('PATCH', {
+      startDate: closureStartDate,
+      endDate: closureEndDate
+    }, cookie));
+    assert.equal(savedClosure.status, 200);
+    const closureSlots = await fetch(`${url}/api/order-slots?type=pickup`).then(response => response.json());
+    assert(closureSlots.slots.every(slot => slot.date < closureStartDate || slot.date > closureEndDate));
+    const closureOrder = await fetch(`${url}/api/orders`, jsonOptions('POST', {
+      requestId: crypto.randomUUID(),
+      customerName: 'Holiday Closure Order',
+      phone: '+31612345678',
+      email: 'holiday-order@example.invalid',
+      type: 'pickup',
+      orderDate: closureStartDate,
+      orderTime: '17:00',
+      paymentMethod: 'cash',
+      items: [{ id: scheduledItem.id, quantity: 1, sauceIds: [], breadQuantity: 0 }],
+      breadQuantity: 0
+    }));
+    assert.equal(closureOrder.status, 409);
+    assert.match((await closureOrder.json()).error, new RegExp(`${closureStartDate}.*${closureEndDate}`));
+    const clearClosure = await fetch(`${url}/api/admin/settings/closure-period`, jsonOptions('DELETE', {}, cookie));
+    assert.equal(clearClosure.status, 200);
+
     let deliverySlots;
     for (const type of ['pickup', 'delivery']) {
       const open = await fetch(`${url}/api/order-slots?type=${type}`).then(response => response.json());

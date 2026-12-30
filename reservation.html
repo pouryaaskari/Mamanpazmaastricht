@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <link rel="icon" href="/icons/logomamanpaz.PNG" type="image/png">
-    <link rel="stylesheet" href="style.css?v=notification-forms-ui-6">
+    <link rel="stylesheet" href="style.css?v=reservation-top-3">
     <title>Reservation | Mamanpaz Maastricht</title>
   </head>
   <body class="menu-page checkout-page reservation-page">
@@ -19,51 +19,67 @@
       <section class="checkout-card reservation-card" aria-labelledby="reservation-title">
         <h1 id="reservation-title">Make a reservation</h1>
         <p class="checkout-intro">Tell us when you would like to visit and what you are celebrating.</p>
+        <div id="reservationClosureBanner" class="closure-banner" role="status" aria-live="polite" hidden></div>
         <p id="reservationScheduleNotice" class="checkout-notice" role="status"></p>
 
-        <h2 class="checkout-section-title">Reservation details</h2>
-        <div class="reservation-fields">
-          <label for="reservationDate">Date<input id="reservationDate" type="date" required></label>
-          <label for="reservationTime">Time
-            <select id="reservationTime" required>
-              <option value="" selected disabled>Choose a time</option>
-            </select>
-          </label>
-          <label for="guestCount">Number of people
-            <span class="guest-count-control">
-              <button type="button" class="guest-count-button" id="guestDecrease" aria-label="Decrease number of people">−</button>
-              <input id="guestCount" type="number" min="1" max="30" value="2" required>
-              <button type="button" class="guest-count-button" id="guestIncrease" aria-label="Increase number of people">+</button>
-            </span>
-          </label>
-        </div>
+        <div class="reservation-sections">
+          <section class="reservation-section" aria-labelledby="reservationDetailsTitle">
+            <h2 class="checkout-section-title" id="reservationDetailsTitle">Reservation details</h2>
+            <div class="reservation-fields">
+              <label for="reservationDate">Date<input id="reservationDate" type="date" required></label>
+              <label for="reservationTime">Time
+                <select id="reservationTime" required>
+                  <option value="" selected disabled>Choose a time</option>
+                </select>
+              </label>
+              <label for="guestCount">Number of people
+                <span class="guest-count-control">
+                  <button type="button" class="guest-count-button" id="guestDecrease" aria-label="Decrease number of people">−</button>
+                  <input id="guestCount" type="number" min="1" max="30" value="2" required>
+                  <button type="button" class="guest-count-button" id="guestIncrease" aria-label="Increase number of people">+</button>
+                </span>
+              </label>
+            </div>
+            <div class="reservation-purpose">
+              <label for="reservationPurpose">What are you celebrating?
+                <select id="reservationPurpose">
+                  <option value="dinner">Dinner</option>
+                  <option value="birthday">Birthday</option>
+                  <option value="date">Date</option>
+                  <option value="wedding">Wedding</option>
+                  <option value="anniversary">Anniversary</option>
+                  <option value="business">Business dinner</option>
+                  <option value="other">Other</option>
+                </select>
+              </label>
+              <label for="reservationNotes">Extra details<textarea id="reservationNotes" placeholder="Tell us anything that would help us prepare (optional)"></textarea></label>
+            </div>
+          </section>
 
-        <h2 class="checkout-section-title">Contact details</h2>
-        <div class="reservation-fields">
-          <label for="reservationName">Name<input id="reservationName" type="text" placeholder="Your full name" autocomplete="name" required></label>
-          <label for="reservationEmail">Email address<input id="reservationEmail" type="email" placeholder="you@example.com" autocomplete="email" required></label>
-          <label for="reservationPhone">Phone number<input id="reservationPhone" type="tel" placeholder="Your phone number" autocomplete="tel" required></label>
-        </div>
-
-        <h2 class="checkout-section-title">Purpose of your visit</h2>
-        <div class="reservation-purpose">
-          <label for="reservationPurpose">What are you celebrating?
-            <select id="reservationPurpose">
-              <option value="dinner">Dinner</option>
-              <option value="birthday">Birthday</option>
-              <option value="date">Date</option>
-              <option value="wedding">Wedding</option>
-              <option value="anniversary">Anniversary</option>
-              <option value="business">Business dinner</option>
-              <option value="other">Other</option>
-            </select>
-          </label>
-          <label for="reservationNotes">Extra details<textarea id="reservationNotes" placeholder="Tell us anything that would help us prepare (optional)"></textarea></label>
+          <section class="reservation-section" aria-labelledby="reservationContactTitle">
+            <h2 class="checkout-section-title" id="reservationContactTitle">Contact details</h2>
+            <div class="reservation-fields">
+              <label for="reservationName">Name<input id="reservationName" type="text" placeholder="Your full name" autocomplete="name" required></label>
+              <label for="reservationEmail">Email address<input id="reservationEmail" type="email" placeholder="you@example.com" autocomplete="email" required></label>
+              <label for="reservationPhone">Phone number<input id="reservationPhone" type="tel" placeholder="Your phone number" autocomplete="tel" required></label>
+            </div>
+          </section>
         </div>
 
         <button class="checkout-submit" id="reservationSubmit" type="button">Request reservation</button>
       </section>
     </main>
+
+    <div class="delivery-check-modal closed-day-modal" id="reservationClosedModal" role="dialog" aria-modal="true" aria-labelledby="reservationClosedTitle" aria-describedby="reservationClosedMessage" hidden>
+      <div class="delivery-check-card">
+        <button class="delivery-check-close" id="reservationClosedClose" type="button" aria-label="Close notice">×</button>
+        <h2 id="reservationClosedTitle">We're closed that day</h2>
+        <p id="reservationClosedMessage">Reservations aren't available on that date. Please choose a day when we're open.</p>
+        <div class="delivery-check-actions">
+          <button class="delivery-check-continue" id="reservationClosedContinue" type="button">Choose another day</button>
+        </div>
+      </div>
+    </div>
 
     <div class="confirmation-modal" id="reservationConfirmation" role="dialog" aria-modal="true" aria-labelledby="reservationConfirmationTitle" hidden>
       <div class="confirmation-card">
@@ -74,12 +90,90 @@
     </div>
 
     <script>
+    // Shared temporary-closure banner used on the checkout and reservation pages.
+    // Shows a glass banner for any closure that is in effect now or still scheduled; hides it otherwise.
+    (() => {
+      // Always "Monday 28 December" (+ " 2027" when needed), without locale-dependent commas.
+      const dayFormat = (withYear) => ({
+        format(date) {
+          const part = options => new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', ...options }).format(date);
+          return `${part({ weekday: 'long' })} ${part({ day: 'numeric' })} ${part({ month: 'long' })}${withYear ? ` ${part({ year: 'numeric' })}` : ''}`;
+        }
+      });
+      const toDate = value => new Date(`${value}T12:00:00Z`);
+
+      function formatDay(value, today) {
+        const year = value.slice(0, 4);
+        return dayFormat(!today || year !== today.slice(0, 4)).format(toDate(value));
+      }
+
+      function formatRange(period, today) {
+        const crossesYear = period.startDate.slice(0, 4) !== period.endDate.slice(0, 4);
+        const start = crossesYear ? dayFormat(true).format(toDate(period.startDate)) : formatDay(period.startDate, today);
+        const end = formatDay(period.endDate, today);
+        return { start, end, sameDay: period.startDate === period.endDate };
+      }
+
+      function closureSentence(period, today) {
+        const { start, end, sameDay } = formatRange(period, today);
+        return sameDay ? `We're closed on ${start}.` : `We're closed from ${start} until ${end}.`;
+      }
+
+      function reopenSentence(service, nextDate, today) {
+        if (!nextDate) return '';
+        const day = formatDay(nextDate, today);
+        return service === 'reservations'
+          ? `You can book a table again from ${day}.`
+          : `You can order again from ${day}.`;
+      }
+
+      function ensureMarkup(el) {
+        if (el.querySelector('.closure-banner-title')) return;
+        el.innerHTML = '<span class="closure-banner-icon" aria-hidden="true"></span>'
+          + '<div class="closure-banner-body"><strong class="closure-banner-title"></strong>'
+          + '<p class="closure-banner-dates"></p><p class="closure-banner-text"></p></div>';
+      }
+
+      function show(el, { title, dates = '', text = '', tone = 'closure' }) {
+        ensureMarkup(el);
+        el.querySelector('.closure-banner-title').textContent = title;
+        const datesEl = el.querySelector('.closure-banner-dates');
+        datesEl.textContent = dates;
+        datesEl.hidden = !dates;
+        const textEl = el.querySelector('.closure-banner-text');
+        textEl.textContent = text;
+        textEl.hidden = !text;
+        el.dataset.tone = tone;
+        el.hidden = false;
+      }
+
+      function render(el, { period, today, nextDate, service = 'orders' }) {
+        if (!el) return;
+        if (!period || !today || period.endDate < today) {
+          el.hidden = true;
+          return;
+        }
+        const active = period.startDate <= today;
+        const blocked = service === 'reservations' ? 'Reservations are not possible on these days.' : 'Orders are not possible on these days.';
+        show(el, {
+          title: active ? 'We are temporarily closed' : 'Upcoming closure',
+          dates: closureSentence(period, today),
+          text: active ? reopenSentence(service, nextDate, today) : `${blocked} ${reopenSentence(service, nextDate, today)}`.trim()
+        });
+      }
+
+      window.MamanpazClosure = { render, show, formatDay, closureSentence, reopenSentence };
+    })();
+    </script>
+    <script>
       (() => {
         const dateField = document.getElementById('reservationDate');
         const timeField = document.getElementById('reservationTime');
         const submitButton = document.getElementById('reservationSubmit');
         const confirmation = document.getElementById('reservationConfirmation');
         const guestCount = document.getElementById('guestCount');
+        const scheduleNotice = document.getElementById('reservationScheduleNotice');
+        const closureBanner = document.getElementById('reservationClosureBanner');
 
         function changeGuestCount(amount) {
           const nextValue = Math.min(30, Math.max(1, Number(guestCount.value || 1) + amount));
@@ -96,18 +190,66 @@
         document.getElementById('guestIncrease').addEventListener('click', () => changeGuestCount(1));
 
         let businessHours;
-        async function updateReservationTimes() {
-          const date = dateField.value;
-          timeField.innerHTML = '<option value="" selected disabled>Choose a time</option>';
-          if (!date || !businessHours) return;
+        let closurePeriod = null;
+        let nextReservationOpenDate = null;
+        let todayDate = '';
+        const closedModal = document.getElementById('reservationClosedModal');
+        const closedMessage = document.getElementById('reservationClosedMessage');
+        const closedContinue = document.getElementById('reservationClosedContinue');
+        const dateIsInClosure = value => Boolean(closurePeriod && value && value >= closurePeriod.startDate && value <= closurePeriod.endDate);
+        const closureText = () => `${window.MamanpazClosure.closureSentence(closurePeriod, todayDate)} ${window.MamanpazClosure.reopenSentence('reservations', nextReservationOpenDate, todayDate)}`.trim();
+        const scheduleFor = date => {
           const weekday = new Intl.DateTimeFormat('en-US', { timeZone: 'Europe/Amsterdam', weekday: 'long' }).format(new Date(`${date}T12:00:00Z`)).toLowerCase();
-          const schedule = businessHours[weekday];
-          if (!schedule?.open || !schedule.reservations) {
-            timeField.insertAdjacentHTML('beforeend', '<option value="" disabled>Closed for reservations</option>');
-            document.getElementById('reservationScheduleNotice').textContent = 'The restaurant is closed for reservations on that day.';
+          return businessHours?.[weekday];
+        };
+        const dateIsClosedForReservations = date => dateIsInClosure(date) || !scheduleFor(date)?.open || !scheduleFor(date)?.reservations;
+
+        function showClosedNotice(date) {
+          if (dateIsInClosure(date)) {
+            closedMessage.textContent = closureText();
+            closedContinue.textContent = nextReservationOpenDate ? `Choose ${window.MamanpazClosure.formatDay(nextReservationOpenDate, todayDate)}` : 'Choose another day';
+          } else {
+            closedMessage.textContent = "Reservations aren't available on that date. Please choose a day when we're open.";
+            closedContinue.textContent = 'Choose another day';
+          }
+          closedModal.hidden = false;
+          closedContinue.focus();
+        }
+        function closeClosedNotice() {
+          closedModal.hidden = true;
+          dateField.focus();
+        }
+        document.getElementById('reservationClosedClose').addEventListener('click', closeClosedNotice);
+        closedContinue.addEventListener('click', () => {
+          if (dateIsInClosure(dateField.value)) {
+            dateField.value = nextReservationOpenDate || '';
+            updateReservationTimes();
+          }
+          closeClosedNotice();
+        });
+
+        function updateReservationTimes() {
+          timeField.innerHTML = '<option value="" selected disabled>Choose a time</option>';
+          if (!businessHours) return;
+          const date = dateField.value;
+          try { window.MamanpazClosure.render(closureBanner, { period: closurePeriod, today: todayDate, nextDate: nextReservationOpenDate, service: 'reservations' }); } catch (error) { console.error('Could not show the closure notice.', error); }
+          const generalNotice = 'Reservations are requested and remain pending until staff confirms them.';
+          if (!date) {
+            scheduleNotice.textContent = generalNotice;
             return;
           }
-          document.getElementById('reservationScheduleNotice').textContent = 'Reservations are requested and remain pending until staff confirms them.';
+          if (dateIsInClosure(date)) {
+            timeField.insertAdjacentHTML('beforeend', '<option value="" disabled>Closed on this date</option>');
+            scheduleNotice.textContent = 'We are closed on the date you picked. Please choose another day.';
+            return;
+          }
+          const schedule = scheduleFor(date);
+          if (!schedule?.open || !schedule.reservations) {
+            timeField.insertAdjacentHTML('beforeend', '<option value="" disabled>Closed for reservations</option>');
+            scheduleNotice.textContent = 'The restaurant is closed for reservations on that day.';
+            return;
+          }
+          scheduleNotice.textContent = generalNotice;
           const [openHour, openMinute] = schedule.opens.split(':').map(Number);
           const [closeHour, closeMinute] = schedule.closes.split(':').map(Number);
           for (let minutes = openHour * 60 + openMinute; minutes < closeHour * 60 + closeMinute; minutes += 15) {
@@ -116,16 +258,27 @@
             timeField.insertAdjacentHTML('beforeend', `<option value="${hour}:${minute}">${hour}:${minute}</option>`);
           }
         }
-        fetch('/api/settings/business-hours').then(response => response.json()).then(data => {
+        fetch('/api/settings/business-hours', { cache: 'no-store' }).then(response => response.json()).then(data => {
           businessHours = data.hours;
+          todayDate = data.todayDate;
           dateField.min = data.todayDate;
+          closurePeriod = data.closurePeriod || null;
+          nextReservationOpenDate = data.nextOpenDates?.reservations || null;
           updateReservationTimes();
-        }).catch(() => { document.getElementById('reservationScheduleNotice').textContent = 'Could not load the restaurant reservation schedule.'; });
-        dateField.addEventListener('change', updateReservationTimes);
+          if (dateField.value && dateIsClosedForReservations(dateField.value)) showClosedNotice(dateField.value);
+        }).catch(() => { scheduleNotice.textContent = 'Could not load the restaurant reservation schedule.'; });
+        dateField.addEventListener('change', () => {
+          updateReservationTimes();
+          if (businessHours && dateField.value && dateIsClosedForReservations(dateField.value)) showClosedNotice(dateField.value);
+        });
 
         submitButton.addEventListener('click', async () => {
           const requiredFields = [...document.querySelectorAll('.reservation-card [required]')];
           const missingField = requiredFields.find(field => !field.value.trim());
+          if (businessHours && dateField.value && dateIsClosedForReservations(dateField.value)) {
+            showClosedNotice(dateField.value);
+            return;
+          }
           if (missingField) {
             missingField.focus();
             return;
@@ -153,6 +306,6 @@
         });
       })();
     </script>
-    <script src="site.js?v=glass-nav-4"></script>
+    <script src="site.js?v=glass-nav-5"></script>
   </body>
 </html>
