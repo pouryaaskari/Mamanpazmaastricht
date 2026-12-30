@@ -1,4 +1,4 @@
-# MamanPaz Maastricht
+# Mamanpaz Maastricht
 
 ## Run the website and staff dashboard
 
