@@ -2166,6 +2166,49 @@ body.admin-page #adminDashboard { color: #fff; background: rgba(48,15,20,0.94); 
   font: inherit;
   cursor: pointer;
 }
+.date-field-control{
+  position: relative;
+  display: block;
+  width: 100%;
+  min-width: 0;
+}
+.date-field-control input[type="date"]{
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  appearance: none;
+  -webkit-appearance: none;
+  text-align: left;
+}
+.date-field-control input[type="date"]::-webkit-date-and-time-value{
+  min-height: 1.25em;
+  margin: 0;
+  text-align: left;
+}
+.date-field-control input[type="date"]:invalid::-webkit-date-and-time-value,
+.date-field-control input[type="date"]:invalid::-webkit-datetime-edit{
+  color: transparent;
+}
+.date-field-placeholder{
+  position: absolute;
+  top: 50%;
+  inset-inline-start: 16px;
+  transform: translateY(-50%);
+  pointer-events: none;
+  color: rgba(255,255,255,0.6);
+  font: inherit;
+}
+.checkout-time .date-field-placeholder{
+  inset-inline-start: 16px;
+}
+.reservation-fields .date-field-placeholder{
+  inset-inline-start: 14px;
+}
+.date-field-control input[type="date"]:valid + .date-field-placeholder{
+  display: none;
+}
 .checkout-time option{
   color: #17100d;
 }
@@ -3406,12 +3449,6 @@ body:is(.home-page, .about-page) :is(.home-reviews, .about-reviews) .review-caro
     min-width: 0;
     max-width: 100%;
   }
-  .reservation-fields input[type="date"] {
-    width: 100%;
-    padding-inline: 8px;
-    font-size: clamp(.82rem, 4vw, 1rem);
-  }
-
   .staff-login-link { display: none; }
 }
 
@@ -4257,14 +4294,6 @@ body.admin-page #ordersList {
   .checkout-page .checkout-time input,
   .checkout-page .checkout-fields input,
   .checkout-page .checkout-fields select { width: 100%; min-width: 0; }
-  .checkout-page input[type="date"] {
-    display: block;
-    width: 100%;
-    min-width: 0;
-    max-width: 100%;
-    padding-inline: 8px;
-    font-size: 16px;
-  }
 }
 
 @media (min-width: 390px) and (max-width: 860px) {
@@ -5175,14 +5204,6 @@ body.admin-page .admin-live-status.is-offline::before {
     max-width: 100%;
   }
 
-  body.checkout-page input[type="date"] {
-    width: 100%;
-    min-width: 0;
-    max-width: 100%;
-    padding-inline: 8px;
-    font-size: 16px;
-  }
-
   body.menu-page:not(.checkout-page).menu-list-page .cart-summary {
     position: fixed;
     right: auto;
@@ -5657,12 +5678,7 @@ body.menu-page.home-page {
     line-height: 1.25;
   }
 
-  body.checkout-page :is(
-    .reservation-fields input[type="date"],
-    .checkout-time input[type="date"]
-  ) {
-    padding-inline: 8px;
-  }
+  body.checkout-page .date-field-placeholder { inset-inline-start: 12px; }
 
   body.checkout-page .reservation-purpose textarea,
   body.checkout-page .checkout-delivery-instructions textarea,

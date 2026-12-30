@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <link rel="icon" href="/icons/logomamanpaz.PNG" type="image/png">
-    <link rel="stylesheet" href="style.css?v=reservation-top-3">
+    <link rel="stylesheet" href="style.css?v=reservation-date-field-4">
     <title>Reservation | Mamanpaz Maastricht</title>
   </head>
   <body class="menu-page checkout-page reservation-page">
@@ -26,7 +26,12 @@
           <section class="reservation-section" aria-labelledby="reservationDetailsTitle">
             <h2 class="checkout-section-title" id="reservationDetailsTitle">Reservation details</h2>
             <div class="reservation-fields">
-              <label for="reservationDate">Date<input id="reservationDate" type="date" required></label>
+              <label for="reservationDate">Date
+                <span class="date-field-control">
+                  <input id="reservationDate" type="date" required>
+                  <span class="date-field-placeholder" aria-hidden="true">Choose a date</span>
+                </span>
+              </label>
               <label for="reservationTime">Time
                 <select id="reservationTime" required>
                   <option value="" selected disabled>Choose a time</option>

@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <link rel="icon" href="/icons/logomamanpaz.PNG" type="image/png">
-    <link rel="stylesheet" href="style.css?v=checkout-panels-2">
+    <link rel="stylesheet" href="style.css?v=checkout-date-field-3">
     <title>Checkout | Mamanpaz Maastricht</title>
   </head>
   <body class="menu-page checkout-page">
@@ -36,7 +36,10 @@
             </div>
             <label class="checkout-time" for="orderDate">
               <span>Order date</span>
-              <input id="orderDate" type="date" required>
+              <span class="date-field-control">
+                <input id="orderDate" type="date" required>
+                <span class="date-field-placeholder" aria-hidden="true">Choose a date</span>
+              </span>
             </label>
             <label class="checkout-time" for="orderTime">
               <span id="orderTimeLabel">Pickup time</span>

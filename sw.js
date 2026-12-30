@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mamanpaz-staff-shell-v11';
+const CACHE_NAME = 'mamanpaz-staff-shell-v12';
 const SHELL = ['/admin.html', '/admin.js', '/style.css', '/manifest.webmanifest', '/icons/pwa-192.png'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(SHELL)).then(() => self.skipWaiting()));
